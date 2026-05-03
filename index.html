@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MF.AI">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<title>MF.AI</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+:root{
+  --bg:#0a0a0a;--p1:#111;--p2:#161616;--p3:#1e1e1e;
+  --bd:#252525;--bd2:#1c1c1c;
+  --up:#00c853;--dn:#ff1744;
+  --ac:#00bcd4;--ac2:#006064;
+  --tx:#d0d0d0;--mu:#666;--mu2:#3a3a3a;
+  --gold:#ffc107;--fn:'JetBrains Mono',monospace;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--tx);font-family:var(--fn);font-size:11px;}
+
+/* ═══ HEADER ═══ */
+#HDR{
+  height:34px;background:#000;border-bottom:1px solid var(--bd);
+  display:flex;align-items:center;padding:0 8px;gap:8px;
+  flex-shrink:0;position:relative;z-index:20;
+}
+.logo{font-weight:700;font-size:13px;color:#fff;letter-spacing:2px;}
+.logo em{color:var(--ac);font-style:normal;}
+.apill{font-size:9px;padding:2px 7px;border-radius:2px;font-weight:600;border:1px solid;letter-spacing:.5px;white-space:nowrap;}
+.apill.ok{color:var(--up);border-color:rgba(0,200,83,.25);background:rgba(0,200,83,.06);}
+.apill.ld{color:var(--gold);border-color:rgba(255,193,7,.2);background:rgba(255,193,7,.04);}
+.apill.er{color:var(--dn);border-color:rgba(255,23,68,.2);background:rgba(255,23,68,.04);}
+.apill .d{width:5px;height:5px;border-radius:50%;background:currentColor;display:inline-block;margin-right:4px;animation:bp 1.4s infinite;}
+@keyframes bp{0%,100%{opacity:1}50%{opacity:.2}}
+#clk{font-size:9px;color:#444;margin-left:auto;letter-spacing:.5px;}
+
+/* ═══ APP LAYOUT ═══ */
+#APP{display:flex;height:calc(100vh - 34px);}
+
+/* ═══ LEFT PANEL ═══ */
+#LP{width:195px;flex-shrink:0;border-right:1px solid var(--bd);display:flex;flex-direction:column;overflow:hidden;background:#000;}
+.sh{font-size:8px;font-weight:600;letter-spacing:2px;color:#3a3a3a;padding:5px 8px;border-bottom:1px solid var(--bd2);background:var(--p1);text-transform:uppercase;flex-shrink:0;}
+
+/* Pairs */
+.prow{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;border-bottom:1px solid #0f0f0f;cursor:pointer;border-left:2px solid transparent;transition:background .08s;}
+.prow:hover{background:#0d0d0d;}
+.prow.on{background:#0a1520;border-left-color:var(--ac);}
+.pn{font-weight:600;font-size:10px;color:#e0e0e0;letter-spacing:.3px;}
+.ps{font-size:8px;color:#3a3a3a;margin-top:1px;}
+.pp{font-size:10px;font-weight:500;text-align:right;}
+.pc{font-size:8px;text-align:right;margin-top:1px;}
+.up{color:var(--up);}.dn{color:var(--dn);}
+
+/* Signal card */
+#SB{padding:6px;flex-shrink:0;border-bottom:1px solid var(--bd2);}
+.sc{border-radius:2px;padding:8px;border:1px solid;}
+.sc.buy{border-color:rgba(0,200,83,.3);background:rgba(0,200,83,.04);}
+.sc.sell{border-color:rgba(255,23,68,.3);background:rgba(255,23,68,.04);}
+.sct{font-size:15px;font-weight:700;letter-spacing:3px;}
+.sc.buy .sct{color:var(--up);}.sc.sell .sct{color:var(--dn);}
+.slvl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px;margin-top:6px;}
+.lv{text-align:center;background:#0d0d0d;border-radius:1px;padding:3px 2px;}
+.ll{font-size:7px;color:#3a3a3a;letter-spacing:.3px;}
+.lval{font-size:9px;font-weight:600;margin-top:1px;}
+.cbar{height:2px;background:#1a1a1a;margin-top:6px;overflow:hidden;}
+.cfill{height:100%;transition:width .5s;}
+.sc.buy .cfill{background:var(--up);}.sc.sell .cfill{background:var(--dn);}
+
+/* Theory */
+#THL{max-height:110px;overflow-y:auto;flex-shrink:0;}
+.trow{display:flex;align-items:center;gap:2px;padding:2px 6px;border-bottom:1px solid #0f0f0f;}
+.tcat{font-size:7px;font-weight:700;padding:1px 3px;border-radius:1px;flex-shrink:0;}
+.tcat.tr_{background:rgba(0,188,212,.12);color:var(--ac);}
+.tcat.rv{background:rgba(0,200,83,.08);color:var(--up);}
+.tcat.mo{background:rgba(255,193,7,.08);color:var(--gold);}
+.tcat.co{background:rgba(255,255,255,.04);color:#555;}
+.tnm{flex:1;font-size:9px;color:#555;}
+.tsig{font-size:7px;font-weight:700;padding:1px 4px;border-radius:1px;}
+.tsig.b{background:rgba(0,200,83,.12);color:var(--up);}
+.tsig.s{background:rgba(255,23,68,.12);color:var(--dn);}
+.twt{font-size:7px;color:#333;min-width:22px;text-align:right;}
+
+/* Indicators */
+#IND{flex:1;overflow-y:auto;}
+.irow{display:flex;align-items:center;padding:2px 6px;border-bottom:1px solid #0f0f0f;}
+.inm{flex:1;font-size:9px;color:#555;}
+.ival{font-size:9px;min-width:52px;text-align:right;}
+.isig{font-size:7px;font-weight:700;padding:1px 4px;border-radius:1px;margin-left:3px;}
+.isig.b{background:rgba(0,200,83,.12);color:var(--up);}
+.isig.s{background:rgba(255,23,68,.12);color:var(--dn);}
+.isig.n{background:#1a1a1a;color:#444;}
+
+#LBR{padding:5px 8px;background:#050505;border-top:1px solid var(--bd2);font-size:8px;color:#3a3a3a;flex-shrink:0;}
+#LBR b{color:var(--ac);display:block;font-size:7px;letter-spacing:1.5px;margin-bottom:2px;}
+.ltrk{height:1px;background:#1a1a1a;overflow:hidden;margin-top:3px;}
+.lfil{height:100%;background:linear-gradient(90deg,var(--ac),var(--up));animation:lp 2.5s ease-in-out infinite alternate;}
+@keyframes lp{from{width:18%}to{width:84%}}
+
+/* ═══ MAIN CHART ═══ */
+#MC{flex:1;display:flex;flex-direction:column;min-width:0;overflow:hidden;}
+
+/* MT5-style top bar */
+#CTB{height:32px;background:#000;border-bottom:1px solid var(--bd);display:flex;align-items:center;padding:0 6px;gap:6px;flex-shrink:0;}
+.sym-wrap{margin-right:4px;}
+#csym{font-size:12px;font-weight:700;color:#4dd0e1;letter-spacing:.5px;}
+#csub{font-size:8px;color:#333;margin-top:1px;}
+.bid-ask{display:flex;gap:1px;}
+.bid{background:var(--dn);color:#fff;padding:2px 8px;font-size:11px;font-weight:700;border-radius:1px;letter-spacing:.3px;}
+.ask{background:var(--up);color:#fff;padding:2px 8px;font-size:11px;font-weight:700;border-radius:1px;letter-spacing:.3px;}
+.tfs{display:flex;gap:1px;margin-left:auto;}
+.tfb{padding:2px 7px;border:1px solid #1c1c1c;background:transparent;color:#444;font-size:8px;font-weight:700;cursor:pointer;border-radius:1px;letter-spacing:.5px;font-family:var(--fn);transition:all .1s;}
+.tfb:hover,.tfb.on{border-color:var(--ac);color:var(--ac);background:rgba(0,188,212,.06);}
+
+/* Chart areas */
+#CAREA{flex:1;position:relative;min-height:0;}
+#mainCnv{position:absolute;inset:0;width:100%;height:100%;}
+
+/* OHLCV - MT5 style */
+#OHLCV{
+  position:absolute;top:4px;left:4px;z-index:5;
+  font-size:10px;line-height:1.8;pointer-events:none;
+}
+#OHLCV .sym{color:#4dd0e1;font-weight:700;font-size:11px;}
+#OHLCV .inf{color:#333;font-size:8px;}
+#OHLCV .vals{color:#888;}
+#OHLCV .vals span{color:var(--tx);}
+
+/* Gator panel */
+#GPNL{height:80px;border-top:1px solid var(--bd2);position:relative;flex-shrink:0;}
+#gCnv{position:absolute;inset:0;width:100%;height:100%;}
+#gLbl{position:absolute;top:3px;left:6px;font-size:8px;color:#444;pointer-events:none;letter-spacing:.5px;}
+#gVals{position:absolute;top:3px;left:80px;font-size:8px;color:#666;pointer-events:none;}
+
+/* MFI panel */
+#MPNL{height:52px;border-top:1px solid var(--bd2);position:relative;flex-shrink:0;}
+#mCnv{position:absolute;inset:0;width:100%;height:100%;}
+#mLbl{position:absolute;top:3px;left:6px;font-size:8px;color:#444;pointer-events:none;letter-spacing:.5px;}
+#mVals{position:absolute;top:3px;left:55px;font-size:8px;color:#666;pointer-events:none;}
+.stabs{position:absolute;top:3px;right:6px;display:flex;gap:2px;z-index:3;}
+.stb{padding:1px 5px;border:1px solid #1c1c1c;background:transparent;color:#444;font-size:7px;font-weight:700;cursor:pointer;border-radius:1px;font-family:var(--fn);transition:all .1s;}
+.stb:hover,.stb.on{border-color:var(--ac);color:var(--ac);}
+
+/* Stats */
+#STB{height:22px;background:#000;border-top:1px solid var(--bd2);display:flex;flex-shrink:0;}
+.sb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-right:1px solid var(--bd2);}
+.sl{font-size:7px;color:#333;text-transform:uppercase;letter-spacing:.3px;}
+.sv{font-size:9px;font-weight:700;}
+
+/* ═══ RIGHT: AI CHAT ═══ */
+#RP{width:275px;flex-shrink:0;border-left:1px solid var(--bd);display:flex;flex-direction:column;background:#000;}
+
+/* Account */
+#ACB{background:#050505;border-bottom:1px solid var(--bd2);padding:6px 8px;flex-shrink:0;}
+.ar{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;}
+.al{font-size:7px;color:#3a3a3a;text-transform:uppercase;letter-spacing:.3px;}
+.av{font-size:10px;font-weight:600;}
+.apnl{font-size:12px;font-weight:700;}
+.ameter{margin-top:4px;}
+.amr{display:flex;justify-content:space-between;font-size:8px;color:#3a3a3a;margin-bottom:2px;}
+.atrack{height:3px;background:#1a1a1a;border-radius:1px;overflow:hidden;display:flex;}
+.abuy{background:var(--up);transition:width .4s;}
+.asell{background:var(--dn);transition:width .4s;}
+
+/* Chat header */
+#CHD{background:#050505;border-bottom:1px solid var(--bd2);padding:6px 8px;display:flex;align-items:center;gap:6px;flex-shrink:0;}
+.cav{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#006064,#00bcd4);display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;color:#fff;flex-shrink:0;}
+.cnm{font-weight:600;font-size:11px;color:#fff;}
+.cst{font-size:8px;letter-spacing:.3px;}
+.cst.r{color:var(--up);}.cst.t{color:var(--gold);}
+.kbtn{background:transparent;border:1px solid var(--bd);border-radius:1px;color:#444;font-size:8px;padding:2px 5px;cursor:pointer;font-family:var(--fn);transition:all .1s;white-space:nowrap;}
+.kbtn:hover{border-color:var(--dn);color:var(--dn);}
+
+/* Messages */
+#MSGS{flex:1;overflow-y:auto;padding:7px;display:flex;flex-direction:column;gap:6px;scrollbar-width:thin;scrollbar-color:#1c1c1c transparent;}
+.msg{max-width:98%;animation:mf .15s ease;}
+@keyframes mf{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+.msg.u{align-self:flex-end;}
+.msg.a{align-self:flex-start;}
+.bub{padding:7px 9px;font-size:11px;line-height:1.6;border-radius:5px;}
+.msg.u .bub{background:#0a1e2e;border:1px solid rgba(0,188,212,.25);color:#80deea;border-radius:5px 5px 1px 5px;}
+.msg.a .bub{background:#111;border:1px solid var(--bd);border-radius:1px 5px 5px 5px;}
+.bub code{background:#1a1a1a;padding:1px 4px;border-radius:2px;font-size:9px;}
+.bub strong{color:#e0e0e0;}
+.bub a{color:var(--ac);text-decoration:none;}
+.bub a:hover{text-decoration:underline;}
+.mt{font-size:8px;color:#2a2a2a;margin-top:2px;}
+
+/* Thinking */
+#THK{display:none;align-items:center;gap:3px;padding:4px 7px;}
+#THK.on{display:flex;}
+.td{width:4px;height:4px;border-radius:50%;background:var(--ac);animation:bp 1s infinite;}
+.td:nth-child(2){animation-delay:.15s;}.td:nth-child(3){animation-delay:.3s;}
+.tkt{font-size:9px;color:#444;margin-left:3px;}
+
+/* Quick btns */
+#QPS{padding:4px 6px;display:flex;flex-wrap:wrap;gap:2px;border-top:1px solid var(--bd2);border-bottom:1px solid var(--bd2);flex-shrink:0;}
+.qb{padding:3px 6px;border:1px solid var(--bd);background:transparent;color:#444;font-size:9px;cursor:pointer;border-radius:1px;transition:all .1s;font-family:var(--fn);}
+.qb:hover{border-color:var(--ac);color:var(--ac);}
+
+/* Input */
+#INP{padding:6px;display:flex;gap:4px;flex-shrink:0;}
+#cin{flex:1;background:#0d0d0d;border:1px solid var(--bd);border-radius:3px;padding:7px 8px;color:var(--tx);font-size:11px;outline:none;resize:none;font-family:var(--fn);line-height:1.4;transition:border-color .15s;}
+#cin:focus{border-color:var(--ac);}
+#cin::placeholder{color:#2a2a2a;}
+#csnd{background:var(--ac);border:none;border-radius:3px;width:32px;height:32px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .1s;}
+#csnd:hover{background:var(--ac2);}
+#csnd svg{width:14px;height:14px;fill:#fff;}
+
+/* MOBILE */
+#MBN{display:none;position:fixed;bottom:0;left:0;right:0;background:rgba(0,0,0,.97);border-top:1px solid var(--bd);z-index:200;padding:4px 0;padding-bottom:env(safe-area-inset-bottom,4px);}
+.mni{display:flex;justify-content:space-around;}
+.mnb{display:flex;flex-direction:column;align-items:center;gap:1px;background:transparent;border:none;color:#444;font-size:8px;cursor:pointer;padding:3px 14px;transition:color .1s;font-family:var(--fn);letter-spacing:.5px;}
+.mnb.on,.mnb:hover{color:var(--ac);}
+.mnb svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.5;}
+
+@media(max-width:820px){
+  #APP{flex-direction:column;}
+  #LP,#RP{display:none;position:fixed;z-index:100;top:34px;bottom:44px;overflow-y:auto;width:88vw;max-width:260px;}
+  #LP{left:0;border-right:1px solid var(--bd);flex-direction:column;}
+  #RP{right:0;border-left:1px solid var(--bd);flex-direction:column;}
+  #LP.on,#RP.on{display:flex;}
+  #MC{height:calc(100vh - 34px - 44px);}
+  #MBN{display:block;}
+  body{overflow:hidden;padding-bottom:44px;}
+  .bid-ask{display:none;}
+}
+::-webkit-scrollbar{width:2px;}
+::-webkit-scrollbar-thumb{background:var(--bd);border-radius:1px;}
+</style>
+</head>
+<body>
+
+<div id="HDR">
+  <div class="logo">MF<em>.AI</em></div>
+  <div id="apill" class="apill ld"><span class="d"></span>CONNECTING...</div>
+  <div id="clk">--:--:--</div>
+</div>
+
+<div id="APP">
+  <!-- ═══ LEFT ═══ -->
+  <div id="LP">
+    <div class="sh">◈ Markets</div>
+    <div id="PLIST"></div>
+    <div class="sh">◈ AI Signal</div>
+    <div id="SB"></div>
+    <div class="sh">◈ Theory Votes</div>
+    <div id="THL"></div>
+    <div class="sh">◈ Indicators</div>
+    <div id="IND"></div>
+    <div id="LBR"><b>⚡ SELF-LEARNING ACTIVE</b>12 онолын жинг шинэчилж байна...<div class="ltrk"><div class="lfil"></div></div></div>
+  </div>
+
+  <!-- ═══ CHART ═══ -->
+  <div id="MC">
+    <div id="CTB">
+      <div class="sym-wrap">
+        <div id="csym">XAUUSD</div>
+        <div id="csub">Contract for Spot Gold</div>
+      </div>
+      <div class="bid-ask">
+        <div class="bid" id="bidEl">---</div>
+        <div class="ask" id="askEl">---</div>
+      </div>
+      <div class="tfs">
+        <button class="tfb" onclick="setTF(this,'M1')">M1</button>
+        <button class="tfb on" onclick="setTF(this,'M5')">M5</button>
+        <button class="tfb" onclick="setTF(this,'M15')">M15</button>
+        <button class="tfb" onclick="setTF(this,'H1')">H1</button>
+        <button class="tfb" onclick="setTF(this,'H4')">H4</button>
+        <button class="tfb" onclick="setTF(this,'D1')">D1</button>
+      </div>
+    </div>
+
+    <div id="CAREA">
+      <canvas id="mainCnv"></canvas>
+      <div id="OHLCV">
+        <div class="sym" id="oSym">XAUUSD ▾ M5</div>
+        <div class="inf" id="oInf">Contract for Spot Gold</div>
+        <div class="vals">O:<span id="oO">-</span> H:<span id="oH">-</span> L:<span id="oL">-</span> C:<span id="oC">-</span></div>
+      </div>
+    </div>
+
+    <div id="GPNL">
+      <canvas id="gCnv"></canvas>
+      <div id="gLbl">Gator(13,8,5)</div>
+      <div id="gVals"></div>
+      <div class="stabs">
+        <button class="stb on" onclick="setSub(this,'gator')">Gator</button>
+        <button class="stb" onclick="setSub(this,'rsi')">RSI</button>
+        <button class="stb" onclick="setSub(this,'macd')">MACD</button>
+        <button class="stb" onclick="setSub(this,'cci')">CCI</button>
+      </div>
+    </div>
+
+    <div id="MPNL">
+      <canvas id="mCnv"></canvas>
+      <div id="mLbl">BW MFI</div>
+      <div id="mVals"></div>
+    </div>
+
+    <div id="STB">
+      <div class="sb"><div class="sl">Open</div><div class="sv" id="stO">—</div></div>
+      <div class="sb"><div class="sl">High</div><div class="sv up" id="stH">—</div></div>
+      <div class="sb"><div class="sl">Low</div><div class="sv dn" id="stL">—</div></div>
+      <div class="sb"><div class="sl">Signal</div><div class="sv" id="stS">—</div></div>
+      <div class="sb"><div class="sl">Conf</div><div class="sv" id="stC">—</div></div>
+      <div class="sb"><div class="sl">Win%</div><div class="sv" id="stW">—</div></div>
+    </div>
+  </div>
+
+  <!-- ═══ RIGHT: AI ═══ -->
+  <div id="RP">
+    <div id="ACB">
+      <div class="ar"><span class="al">Virtual Balance</span><span class="av" id="aBal">$10,000.00</span></div>
+      <div class="ar"><span class="al">P&L</span><span class="apnl up" id="aPnl">+$0.00</span></div>
+      <div class="ameter">
+        <div class="amr"><span id="aBP">BUY 50%</span><span id="aSP">SELL 50%</span></div>
+        <div class="atrack"><div class="abuy" id="mBuy" style="width:50%"></div><div class="asell" id="mSell" style="width:50%"></div></div>
+      </div>
+    </div>
+
+    <div id="CHD">
+      <div class="cav">G</div>
+      <div style="flex:1"><div class="cnm">MF.AI Assistant</div><div class="cst r" id="aiSt">● Ready</div></div>
+      <button class="kbtn" onclick="resetKey()">🔑 Key</button>
+    </div>
+
+    <div id="MSGS">
+      <div class="msg a"><div class="bub">
+        <strong>MF.AI</strong> — форекс & крипто арилжааны AI 🧠<br><br>
+        ✅ BTC, XAU, XAG, Forex бодит ханш<br>
+        ✅ Gator + BW MFI индикаторууд<br>
+        ✅ 12 онол → Weighted vote → Дохио<br><br>
+        💬 <strong>AI чат идэвхжүүлэх:</strong><br>
+        🔑 Key → <a href="https://aistudio.google.com/app/apikey" target="_blank">aistudio.google.com</a><br>
+        <span style="color:#3a3a3a;font-size:9px">Google акаунт · Картгүй · 1500 хүсэлт/өдөр</span>
+      </div><div class="mt">MF.AI · Одоо</div></div>
+    </div>
+
+    <div id="THK"><div class="td"></div><div class="td"></div><div class="td"></div><span class="tkt">Бодож байна...</span></div>
+
+    <div id="QPS">
+      <button class="qb" onclick="sq('Одоогийн дохио ямар байна?')">📡 Дохио</button>
+      <button class="qb" onclick="sq('12 онолын дүн харуул')">📚 Онолууд</button>
+      <button class="qb" onclick="sq('Дансны мэдээлэл P&L')">💰 Данс</button>
+      <button class="qb" onclick="sq('RSI MACD Gator шинжилгээ')">📈 Анализ</button>
+      <button class="qb" onclick="sq('ATR дээр суурилсан Stop Loss TP тооцоол')">🛡 SL/TP</button>
+      <button class="qb" onclick="sq('Аль онол хамгийн их ялсан байна?')">🧠 Суралцсан</button>
+    </div>
+
+    <div id="INP">
+      <textarea id="cin" rows="2" placeholder="Асуулт тавих... (Enter = илгээх)"
+        onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMsg();}"></textarea>
+      <button id="csnd" onclick="sendMsg()">
+        <svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2v7z"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MOBILE NAV -->
+<div id="MBN"><div class="mni">
+  <button class="mnb on" id="mn0" onclick="mob('chart',this)">
+    <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>CHART
+  </button>
+  <button class="mnb" id="mn1" onclick="mob('market',this)">
+    <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>MARKET
+  </button>
+  <button class="mnb" id="mn2" onclick="mob('ai',this)">
+    <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>AI
+  </button>
+</div></div>
+
+<script>
+'use strict';
+// ═══════════════════════════════════════════════════════
+// CONFIG
+// ═══════════════════════════════════════════════════════
+const PAIRS = [
+  {s:'XAUUSD', n:'Contract for Spot Gold',   b:4615,  dp:2, pip:0.1,   sp:0.18},
+  {s:'BTCUSD', n:'Bitcoin / US Dollar',      b:96000, dp:1, pip:1,     sp:15},
+  {s:'XAGUSD', n:'Contract for Spot Silver', b:32.5,  dp:3, pip:0.01,  sp:0.03},
+  {s:'EURUSD', n:'Euro / US Dollar',         b:1.1320,dp:5, pip:0.0001,sp:0.00012},
+  {s:'GBPUSD', n:'Pound / US Dollar',        b:1.3310,dp:5, pip:0.0001,sp:0.00015},
+  {s:'USDJPY', n:'US Dollar / Japanese Yen', b:143.5, dp:3, pip:0.01,  sp:0.015},
+  {s:'USDCHF', n:'US Dollar / Swiss Franc',  b:0.821, dp:5, pip:0.0001,sp:0.00013},
+];
+
+const P={}, PP={}, BP={};
+PAIRS.forEach(p=>{ P[p.s]=p.b; PP[p.s]=p.b; BP[p.s]=p.b; });
+let ACT='XAUUSD', CD=[], subMode='gator', apiOk=false;
+const gp = s => PAIRS.find(x=>x.s===s)||PAIRS[0];
+const dpOf = s => gp(s).dp;
+const fmtN = (s,v) => (v>0) ? v.toFixed(dpOf(s)) : '—';
+
+// ═══════════════════════════════════════════════════════
+// PRICE FETCH — multi-proxy with cache
+// ═══════════════════════════════════════════════════════
+const PROXIES = [
+  u => u,
+  u => `https://corsproxy.io/?url=${encodeURIComponent(u)}`,
+  u => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
+];
+const wpCache = {};
+
+async function tryFetch(url, key) {
+  const cached = wpCache[key];
+  if (cached != null) {
+    try {
+      const r = await fetch(PROXIES[cached](url), {signal: AbortSignal.timeout(5000)});
+      if (r.ok) return JSON.parse(await r.text());
+    } catch(e) {}
+  }
+  for (let i = 0; i < PROXIES.length; i++) {
+    try {
+      const r = await fetch(PROXIES[i](url), {signal: AbortSignal.timeout(5000)});
+      if (!r.ok) continue;
+      const d = JSON.parse(await r.text());
+      wpCache[key] = i;
+      return d;
+    } catch(e) { continue; }
+  }
+  return null;
+}
+
+async function fetchPrices() {
+  setPill('ld');
+  let ok = false;
+
+  // === CoinGecko: BTC + XAU + XAG in one call ===
+  const cg = await tryFetch(
+    'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,gold,silver&vs_currencies=usd',
+    'CG'
+  );
+  if (cg) {
+    const set = (sym, val) => {
+      if (val > 0) {
+        PP[sym] = P[sym]; P[sym] = +val;
+        if (!apiOk) BP[sym] = +val;
+        ok = true;
+      }
+    };
+    set('BTCUSD', cg.bitcoin?.usd);
+    set('XAUUSD', cg.gold?.usd);
+    set('XAGUSD', cg.silver?.usd);
+  }
+
+  // === Frankfurter: FX rates (USD base) ===
+  const fx = await tryFetch(
+    'https://api.frankfurter.dev/v2/latest?base=USD&symbols=EUR,GBP,JPY,CHF',
+    'FX'
+  );
+  if (fx?.rates) {
+    const r = fx.rates;
+    const setFX = (sym, val) => {
+      if (val > 0) {
+        PP[sym] = P[sym]; P[sym] = +val;
+        if (!apiOk) BP[sym] = +val;
+        ok = true;
+      }
+    };
+    if (r.EUR) setFX('EURUSD', 1/r.EUR);
+    if (r.GBP) setFX('GBPUSD', 1/r.GBP);
+    if (r.JPY) setFX('USDJPY', r.JPY);
+    if (r.CHF) setFX('USDCHF', r.CHF);
+  }
+
+  // === Fallback for XAU if CG failed ===
+  if (!ok || P['XAUUSD'] === BP['XAUUSD']) {
+    const ga = await tryFetch('https://api.gold-api.com/price/XAU', 'GAPI');
+    if (ga?.price > 0) {
+      PP['XAUUSD'] = P['XAUUSD']; P['XAUUSD'] = +ga.price;
+      if (!apiOk) BP['XAUUSD'] = +ga.price;
+      ok = true;
+    }
+  }
+
+  setPill(ok ? 'ok' : 'er');
+
+  if (ok && !apiOk) {
+    apiOk = true;
+    PAIRS.forEach(p => { BP[p.s] = P[p.s]; });
+    CD = genCD(P[ACT]);
+  }
+
+  if (ok) refreshUI();
+}
+
+function setPill(s) {
+  const el = document.getElementById('apill');
+  el.className = 'apill ' + s;
+  if (s==='ok') el.innerHTML = '<span class="d"></span>LIVE PRICE';
+  else if (s==='ld') el.innerHTML = '<span class="d"></span>CONNECTING...';
+  else el.innerHTML = '✕ API ERROR';
+}
+
+function updateBidAsk() {
+  const pp = gp(ACT), pr = P[ACT], sp = pp.sp || pp.pip*0.5;
+  document.getElementById('bidEl').textContent = fmtN(ACT, pr);
+  document.getElementById('askEl').textContent = fmtN(ACT, pr + sp);
+}
+
+// ═══════════════════════════════════════════════════════
+// INDICATORS
+// ═══════════════════════════════════════════════════════
+function calcEMA(data, p) {
+  const c = data.map(x=>x.c), k = 2/(p+1);
+  let e = c[0];
+  return c.map(v => { e = v*k + e*(1-k); return e; });
+}
+function calcSMMA(data, p) {
+  // Wilder's smoothed MA (for Alligator)
+  const c = data.map(x=>x.c);
+  let s = c.slice(0,p).reduce((a,b)=>a+b,0)/p;
+  return c.map((v,i) => {
+    if (i < p-1) return s;
+    s = (s*(p-1) + v)/p;
+    return s;
+  });
+}
+function calcRSI(data, p=14) {
+  const c = data.map(x=>x.c);
+  let g=0, l=0;
+  for (let i=1; i<=p; i++) { const d=c[i]-c[i-1]; d>0?g+=d:l-=d; }
+  g/=p; l/=p;
+  const r = [50];
+  for (let i=p+1; i<c.length; i++) {
+    const d=c[i]-c[i-1], gn=d>0?d:0, ln=d<0?-d:0;
+    g=g*(p-1)/p+gn/p; l=l*(p-1)/p+ln/p;
+    r.push(l===0?100:100-100/(1+g/l));
+  }
+  return r;
+}
+function calcMACD(data) {
+  const e12=calcEMA(data,12), e26=calcEMA(data,26);
+  const ml = e12.map((v,i) => v-e26[i]);
+  const sig = ml.slice(-9).reduce((a,b)=>a+b,0)/9;
+  const last = ml[ml.length-1];
+  return { v:last, sig, hist:last-sig, arr:ml };
+}
+function calcBB(data, p=20) {
+  const c = data.slice(-p).map(x=>x.c);
+  const m = c.reduce((a,b)=>a+b,0)/p;
+  const std = Math.sqrt(c.reduce((a,b)=>a+(b-m)**2,0)/p);
+  const lv = c[c.length-1];
+  return { u:m+2*std, m, l:m-2*std, pct:(lv-(m-2*std))/(4*std||1) };
+}
+function calcCCI(data, p=20) {
+  const sl = data.slice(-p);
+  const tp = sl.map(x=>(x.h+x.l+x.c)/3);
+  const m = tp.reduce((a,b)=>a+b,0)/p;
+  const mad = tp.reduce((a,b)=>a+Math.abs(b-m),0)/p;
+  return mad ? (tp[tp.length-1]-m)/(0.015*mad) : 0;
+}
+function calcWPR(data, p=14) {
+  const sl = data.slice(-p);
+  const hh=Math.max(...sl.map(x=>x.h)), ll=Math.min(...sl.map(x=>x.l));
+  return hh===ll ? -50 : -100*(hh-sl[sl.length-1].c)/(hh-ll);
+}
+function calcATR(data, p=14) {
+  const tr = data.slice(1).map((x,i)=>Math.max(x.h-x.l,Math.abs(x.h-data[i].c),Math.abs(x.l-data[i].c)));
+  return tr.slice(-p).reduce((a,b)=>a+b,0)/p;
+}
+function calcSAR(data) {
+  let bull=true, sv=data[0].l, ep=data[0].h, af=0.02;
+  return data.map((x,i) => {
+    if (i===0) return {sv,bull};
+    const ps=sv; sv=ps+af*(ep-ps);
+    if (bull) {
+      if (x.l < sv) { bull=false; sv=ep; ep=x.l; af=0.02; }
+      else if (x.h > ep) { ep=x.h; af=Math.min(af+0.02,0.2); }
+    } else {
+      if (x.h > sv) { bull=true; sv=ep; ep=x.h; af=0.02; }
+      else if (x.l < ep) { ep=x.l; af=Math.min(af+0.02,0.2); }
+    }
+    return {sv,bull};
+  });
+}
+function calcIchi(data) {
+  const mid = (arr,p) => {
+    const s=arr.slice(-p);
+    return (Math.max(...s.map(x=>x.h))+Math.min(...s.map(x=>x.l)))/2;
+  };
+  const tk=mid(data,9), kj=mid(data,26), sA=(tk+kj)/2, sB=mid(data,52);
+  const c=data[data.length-1].c;
+  return {tk,kj,sA,sB,above:c>Math.max(sA,sB),below:c<Math.min(sA,sB)};
+}
+function calcGator(data) {
+  const jaw=calcSMMA(data,13), teeth=calcSMMA(data,8), lips=calcSMMA(data,5);
+  return data.map((_,i) => ({
+    upper: Math.abs(jaw[i]-teeth[i]),
+    lower: -Math.abs(teeth[i]-lips[i]),
+    jaw:jaw[i], teeth:teeth[i], lips:lips[i]
+  }));
+}
+function calcMFI(data) {
+  return data.map(x => {
+    const rng = x.h - x.l;
+    const vol = (x.v||0.5)*1000;
+    return vol>0 ? rng/vol : 0;
+  });
+}
+
+function getInd() {
+  if (CD.length < 30) return null;
+  const pr = P[ACT];
+  const ra = calcRSI(CD), rv = ra[ra.length-1]||50;
+  const md = calcMACD(CD), bv=calcBB(CD), cv=calcCCI(CD), wv=calcWPR(CD), av=calcATR(CD);
+  const sa = calcSAR(CD), sv=sa[sa.length-1];
+  const iv = calcIchi(CD);
+  const e20=calcEMA(CD,20), e50=calcEMA(CD,50);
+  return {
+    rsi:rv, macd:md.v, ms:md.sig, hist:md.hist,
+    bb:bv, cci:cv, wpr:wv, atr:av, sar:sv, ich:iv,
+    ema20:e20[e20.length-1], ema50:e50[e50.length-1], pr
+  };
+}
+
+// ═══════════════════════════════════════════════════════
+// THEORY ENGINE
+// ═══════════════════════════════════════════════════════
+const TH = {
+  ec: {n:'EMA 20/50 Cross',  cat:'tr_',w:1.0,W:0,L:0, f:d=>d.ema20>d.ema50?'BUY':'SELL'},
+  ep: {n:'Price vs EMA20',   cat:'tr_',w:1.0,W:0,L:0, f:d=>d.pr>d.ema20?'BUY':'SELL'},
+  mx: {n:'MACD Crossover',   cat:'tr_',w:1.0,W:0,L:0, f:d=>d.macd>d.ms?'BUY':'SELL'},
+  ic: {n:'Ichimoku Cloud',   cat:'tr_',w:1.1,W:0,L:0, f:d=>d.ich.above?'BUY':d.ich.below?'SELL':null},
+  ps: {n:'Parabolic SAR',    cat:'tr_',w:0.9,W:0,L:0, f:d=>d.sar.bull?'BUY':'SELL'},
+  rr: {n:'RSI Reversion',    cat:'rv', w:1.0,W:0,L:0, f:d=>d.rsi<30?'BUY':d.rsi>70?'SELL':null},
+  cr: {n:'CCI Reversion',    cat:'rv', w:0.9,W:0,L:0, f:d=>d.cci<-100?'BUY':d.cci>100?'SELL':null},
+  wr: {n:'Williams %R',      cat:'rv', w:0.9,W:0,L:0, f:d=>d.wpr<-80?'BUY':d.wpr>-20?'SELL':null},
+  br: {n:'Bollinger Bounce', cat:'rv', w:1.0,W:0,L:0, f:d=>d.bb.pct<0.15?'BUY':d.bb.pct>0.85?'SELL':null},
+  mh: {n:'MACD Histogram',   cat:'mo', w:0.8,W:0,L:0, f:d=>d.hist>0?'BUY':'SELL'},
+  rm: {n:'RSI Midline',      cat:'mo', w:0.7,W:0,L:0, f:d=>d.rsi>50?'BUY':'SELL'},
+  cf: {n:'Confluence 3+',    cat:'co', w:1.3,W:0,L:0, f:d=>{
+    const b=(d.rsi<45?1:0)+(d.macd>d.ms?1:0)+(d.sar.bull?1:0)+(d.ich.above?1:0)+(d.bb.pct<0.3?1:0);
+    const s=(d.rsi>55?1:0)+(d.macd<d.ms?1:0)+(!d.sar.bull?1:0)+(d.ich.below?1:0)+(d.bb.pct>0.7?1:0);
+    return b>=3?'BUY':s>=3?'SELL':null;
+  }},
+};
+
+function vote(ind) {
+  let bw=0, sw=0, votes=[];
+  for (const [k,t] of Object.entries(TH)) {
+    const sig = t.f(ind); if (!sig) continue;
+    sig==='BUY' ? bw+=t.w : sw+=t.w;
+    votes.push({k, n:t.n, sig, w:t.w, cat:t.cat});
+  }
+  const tot=bw+sw||1, type=bw>=sw?'BUY':'SELL';
+  return {type, conf:Math.round(Math.max(bw,sw)/tot*100), votes};
+}
+
+function learn(vt, ok) {
+  vt.votes.forEach(v => {
+    const t=TH[v.k]; if (!t) return;
+    const hit = (v.sig===vt.type&&ok)||(v.sig!==vt.type&&!ok);
+    hit ? (t.W++, t.w=Math.min(2,+(t.w+0.05).toFixed(3)))
+        : (t.L++, t.w=Math.max(0.1,+(t.w-0.04).toFixed(3)));
+  });
+  try {
+    const o={};
+    for (const [k,t] of Object.entries(TH)) o[k]={w:t.w,W:t.W,L:t.L};
+    localStorage.setItem('mf_th', JSON.stringify(o));
+  } catch(e) {}
+}
+function loadLearn() {
+  try {
+    const o = JSON.parse(localStorage.getItem('mf_th')||'{}');
+    for (const [k,v] of Object.entries(o)) if (TH[k]) { TH[k].w=v.w; TH[k].W=v.W; TH[k].L=v.L; }
+  } catch(e) {}
+}
+
+// ═══════════════════════════════════════════════════════
+// ACCOUNT TRACKER
+// ═══════════════════════════════════════════════════════
+const AC = {
+  bal:10000, pnl:0, buys:0, sells:0, trades:[],
+  add(s,type,price,vt) {
+    this.trades.push({s,type,price,vt,t:Date.now(),closed:false,pnl:0});
+    type==='BUY'?this.buys++:this.sells++;
+    this.chk(s); this.save(); this.render();
+  },
+  chk(s) {
+    const cur = P[s];
+    this.trades.filter(t=>t.s===s&&!t.closed).forEach(t => {
+      const d = (cur-t.price)/t.price*100;
+      if (Math.abs(d) < 0.08) return;
+      t.closed = true;
+      const ok = (t.type==='BUY'&&d>0)||(t.type==='SELL'&&d<0);
+      const pv = ok ? +(Math.abs(d)*50).toFixed(2) : -(Math.abs(d)*50).toFixed(2);
+      t.pnl = pv; this.pnl=+(this.pnl+pv).toFixed(2); this.bal=+(this.bal+pv).toFixed(2);
+      learn(t.vt, ok); this.save();
+    });
+  },
+  wr() {
+    const cl=this.trades.filter(t=>t.closed);
+    return cl.length ? Math.round(cl.filter(t=>t.pnl>0).length/cl.length*100) : null;
+  },
+  save() {
+    try { localStorage.setItem('mf_ac',JSON.stringify({bal:this.bal,pnl:this.pnl,buys:this.buys,sells:this.sells,trades:this.trades.slice(-100)})); } catch(e) {}
+  },
+  load() {
+    try {
+      const d=JSON.parse(localStorage.getItem('mf_ac')||'{}');
+      if (d.bal) { this.bal=d.bal; this.pnl=d.pnl; this.buys=d.buys; this.sells=d.sells; this.trades=d.trades||[]; }
+    } catch(e) {}
+  },
+  render() {
+    const tot=this.buys+this.sells||1, bp=Math.round(this.buys/tot*100);
+    document.getElementById('aBal').textContent='$'+this.bal.toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2});
+    const pe=document.getElementById('aPnl');
+    pe.textContent=(this.pnl>=0?'+':'')+'$'+this.pnl.toFixed(2);
+    pe.className='apnl '+(this.pnl>=0?'up':'dn');
+    document.getElementById('aBP').textContent=`BUY ${bp}%`;
+    document.getElementById('aSP').textContent=`SELL ${100-bp}%`;
+    document.getElementById('mBuy').style.width=bp+'%';
+    document.getElementById('mSell').style.width=(100-bp)+'%';
+    const wr=this.wr();
+    const we=document.getElementById('stW');
+    we.textContent=wr!=null?wr+'%':'—';
+    we.style.color=wr>=55?'var(--up)':wr!=null&&wr<45?'var(--dn)':'var(--mu)';
+  }
+};
+AC.load(); loadLearn();
+
+// ═══════════════════════════════════════════════════════
+// CHART ENGINE
+// ═══════════════════════════════════════════════════════
+let mCnv, mCtx, gCnv, gCtx, fCnv, fCtx;
+
+function initCanvases() {
+  mCnv=document.getElementById('mainCnv'); mCtx=mCnv.getContext('2d');
+  gCnv=document.getElementById('gCnv');   gCtx=gCnv.getContext('2d');
+  fCnv=document.getElementById('mCnv');   fCtx=fCnv.getContext('2d');
+}
+
+function resz(cnv) {
+  const r=cnv.parentElement.getBoundingClientRect();
+  const W=Math.floor(r.width), H=Math.floor(r.height);
+  if (W>0&&H>0) { cnv.width=W; cnv.height=H; }
+  return {W:cnv.width||1, H:cnv.height||1};
+}
+
+function genCD(bp, n=120) {
+  const d=[]; let p=bp*0.997;
+  for (let i=0; i<n; i++) {
+    const o=p, ch=(Math.random()-0.48)*bp*0.0016, c=o+ch;
+    d.push({
+      o, c,
+      h: Math.max(o,c)+Math.random()*bp*0.0006,
+      l: Math.min(o,c)-Math.random()*bp*0.0005,
+      v: Math.random()
+    });
+    p=c;
+  }
+  return d;
+}
+
+function drawMain() {
+  if (!mCnv || !CD.length) return;
+  const {W,H} = resz(mCnv);
+  if (W<10||H<10) return;
+  const ctx=mCtx;
+  const PAD={t:6, r:65, b:18, l:2};
+  const cW=W-PAD.l-PAD.r, cH=H-PAD.t-PAD.b;
+
+  // Price range
+  const mn=Math.min(...CD.map(d=>d.l))*0.9998;
+  const mx=Math.max(...CD.map(d=>d.h))*1.0002;
+  const rng=mx-mn||1;
+  const Y = v => PAD.t + cH - ((v-mn)/rng)*cH;
+  const bw = cW/CD.length;
+
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#000'; ctx.fillRect(0,0,W,H);
+
+  // Grid
+  for (let i=0; i<=6; i++) {
+    const v=mn+(rng/6)*i, y=Y(v);
+    ctx.strokeStyle='rgba(30,30,30,.8)'; ctx.lineWidth=1; ctx.setLineDash([1,4]);
+    ctx.beginPath(); ctx.moveTo(PAD.l,y); ctx.lineTo(W-PAD.r,y); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle='#3a3a3a'; ctx.font='9px JetBrains Mono,monospace'; ctx.textAlign='left';
+    ctx.fillText(v.toFixed(dpOf(ACT)<=3?2:dpOf(ACT)), W-PAD.r+4, y+3);
+  }
+  for (let i=0; i<CD.length; i+=20) {
+    ctx.strokeStyle='rgba(25,25,25,.6)'; ctx.lineWidth=1; ctx.setLineDash([1,5]);
+    ctx.beginPath(); ctx.moveTo(PAD.l+i*bw,PAD.t); ctx.lineTo(PAD.l+i*bw,PAD.t+cH); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // Ichimoku cloud
+  if (CD.length>=52) {
+    const iv=calcIchi(CD);
+    const yA=Y(iv.sA), yB=Y(iv.sB);
+    ctx.fillStyle=iv.sA>iv.sB?'rgba(0,200,83,.07)':'rgba(255,23,68,.07)';
+    ctx.fillRect(PAD.l, Math.min(yA,yB), cW, Math.abs(yA-yB)+1);
+    ctx.lineWidth=1; ctx.setLineDash([]);
+    ctx.strokeStyle='rgba(0,188,212,.4)';
+    ctx.beginPath(); ctx.moveTo(PAD.l,Y(iv.tk)); ctx.lineTo(W-PAD.r,Y(iv.tk)); ctx.stroke();
+    ctx.strokeStyle='rgba(255,23,68,.4)';
+    ctx.beginPath(); ctx.moveTo(PAD.l,Y(iv.kj)); ctx.lineTo(W-PAD.r,Y(iv.kj)); ctx.stroke();
+  }
+
+  // Bollinger Bands
+  if (CD.length>=20) {
+    const bv=calcBB(CD);
+    ctx.setLineDash([2,4]); ctx.lineWidth=1;
+    [[bv.u,'rgba(33,150,243,.3)'],[bv.m,'rgba(80,80,80,.3)'],[bv.l,'rgba(33,150,243,.3)']].forEach(([v,col])=>{
+      ctx.strokeStyle=col;
+      ctx.beginPath(); ctx.moveTo(PAD.l,Y(v)); ctx.lineTo(W-PAD.r,Y(v)); ctx.stroke();
+    });
+    ctx.setLineDash([]);
+  }
+
+  // Alligator lines (jaw=blue/13, teeth=red/8, lips=green/5) — MT5 style
+  if (CD.length>=13) {
+    const gd=calcGator(CD);
+    [[gd.map(x=>x.jaw),'rgba(0,100,255,.65)'],[gd.map(x=>x.teeth),'rgba(220,0,80,.65)'],[gd.map(x=>x.lips),'rgba(0,200,100,.65)']].forEach(([arr,col])=>{
+      ctx.strokeStyle=col; ctx.lineWidth=1.5; ctx.setLineDash([]);
+      ctx.beginPath();
+      arr.forEach((v,i)=>{ const x=PAD.l+i*bw+bw/2; i===0?ctx.moveTo(x,Y(v)):ctx.lineTo(x,Y(v)); });
+      ctx.stroke();
+    });
+  }
+
+  // Parabolic SAR dots
+  if (CD.length>=5) {
+    calcSAR(CD).forEach((sv,i) => {
+      ctx.fillStyle=sv.bull?'rgba(0,200,83,.85)':'rgba(255,23,68,.85)';
+      ctx.beginPath(); ctx.arc(PAD.l+i*bw+bw/2, Y(sv.sv), 1.5, 0, Math.PI*2); ctx.fill();
+    });
+  }
+
+  // Volume profile bars on left edge
+  const maxVol=Math.max(...CD.map(d=>d.v))||1, profW=16;
+  CD.forEach(d => {
+    const isUp=d.c>=d.o;
+    const y=Y(d.c), h=Math.max(Math.abs(Y(d.o)-Y(d.c)),1);
+    const vw=(d.v/maxVol)*profW;
+    ctx.fillStyle=isUp?'rgba(0,200,83,.12)':'rgba(255,23,68,.12)';
+    ctx.fillRect(PAD.l, y, vw, h);
+  });
+
+  // CANDLES — MT5: hollow bull, filled bear
+  ctx.setLineDash([]);
+  CD.forEach((d,i) => {
+    const x=PAD.l+i*bw, isUp=d.c>=d.o;
+    const col=isUp?'#00c853':'#ff1744';
+    const cw=Math.max(bw*0.6, 1.2);
+    ctx.strokeStyle=col; ctx.lineWidth=1;
+    // Wick
+    ctx.beginPath(); ctx.moveTo(x+bw/2,Y(d.h)); ctx.lineTo(x+bw/2,Y(d.l)); ctx.stroke();
+    // Body
+    const by=Y(Math.max(d.o,d.c)), bh=Math.max(Math.abs(Y(d.o)-Y(d.c)),1);
+    if (isUp) {
+      ctx.strokeRect(x+bw/2-cw/2, by, cw, bh); // hollow
+    } else {
+      ctx.fillStyle=col; ctx.fillRect(x+bw/2-cw/2, by, cw, bh); // filled
+    }
+  });
+
+  // Current price line
+  const lc=CD[CD.length-1].c, ly=Y(lc);
+  const isUp2=lc>=(CD[CD.length-2]?.c||lc);
+  ctx.strokeStyle=isUp2?'rgba(0,200,83,.6)':'rgba(255,23,68,.6)';
+  ctx.lineWidth=1; ctx.setLineDash([4,3]);
+  ctx.beginPath(); ctx.moveTo(PAD.l,ly); ctx.lineTo(W-PAD.r,ly); ctx.stroke();
+  ctx.setLineDash([]);
+  // Price tag
+  ctx.fillStyle=isUp2?'#00c853':'#ff1744';
+  ctx.fillRect(W-PAD.r, ly-9, PAD.r, 18);
+  ctx.fillStyle='#000'; ctx.font='bold 9px JetBrains Mono,monospace'; ctx.textAlign='left';
+  ctx.fillText(lc.toFixed(dpOf(ACT)<=3?2:dpOf(ACT)), W-PAD.r+3, ly+4);
+
+  // Signal arrow
+  const ind=getInd();
+  if (ind && window._VT && CD.length>5) {
+    const vt=window._VT, si=CD.length-4, sd=CD[si];
+    if (sd) {
+      const sx=PAD.l+si*bw+bw/2, isB=vt.type==='BUY';
+      const sy=isB?Y(sd.l)+14:Y(sd.h)-14;
+      ctx.fillStyle=isB?'#00c853':'#ff1744'; ctx.setLineDash([]);
+      ctx.beginPath();
+      if (isB) { ctx.moveTo(sx,sy-10); ctx.lineTo(sx-6,sy); ctx.lineTo(sx+6,sy); }
+      else      { ctx.moveTo(sx,sy+10); ctx.lineTo(sx-6,sy); ctx.lineTo(sx+6,sy); }
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle=isB?'#00c853':'#ff1744';
+      ctx.font='bold 7px JetBrains Mono,monospace'; ctx.textAlign='center';
+      ctx.fillText(vt.type, sx, isB?sy+12:sy-3);
+    }
+  }
+
+  // OHLCV
+  const L=CD[CD.length-1];
+  document.getElementById('oSym').textContent=ACT+' ▾ M5';
+  document.getElementById('oInf').textContent=gp(ACT).n+(apiOk?'':' · Market closed');
+  document.getElementById('oO').textContent=fmtN(ACT,L.o);
+  document.getElementById('oH').textContent=fmtN(ACT,L.h);
+  document.getElementById('oL').textContent=fmtN(ACT,L.l);
+  document.getElementById('oC').textContent=fmtN(ACT,L.c);
+}
+
+function drawGator() {
+  if (!gCnv || !CD.length) return;
+  const {W,H}=resz(gCnv);
+  if (W<10||H<10) return;
+  const ctx=gCtx;
+  ctx.clearRect(0,0,W,H); ctx.fillStyle='#000'; ctx.fillRect(0,0,W,H);
+  const bw=W/CD.length, mid=H/2;
+
+  if (subMode==='gator') {
+    const gd=calcGator(CD);
+    const maxG=Math.max(...gd.map(d=>Math.max(d.upper,Math.abs(d.lower))))||1;
+    const last=gd[gd.length-1];
+    document.getElementById('gLbl').textContent='Gator(13,8,5)';
+    document.getElementById('gVals').textContent=`${last.upper.toFixed(3)} ${last.lower.toFixed(3)}`;
+    // Mid line
+    ctx.strokeStyle='rgba(50,50,50,.6)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(0,mid); ctx.lineTo(W,mid); ctx.stroke();
+    gd.forEach((d,i) => {
+      const x=i*bw, prev=gd[i-1];
+      // Upper
+      const uh=(d.upper/maxG)*(mid*0.9);
+      ctx.fillStyle=(prev&&d.upper>prev.upper)?'#00c853':'#ff1744';
+      ctx.fillRect(x+0.5, mid-uh, bw-1, uh);
+      // Lower
+      const lh=(Math.abs(d.lower)/maxG)*(mid*0.9);
+      ctx.fillStyle=(prev&&Math.abs(d.lower)>Math.abs(prev.lower))?'#00c853':'#ff1744';
+      ctx.fillRect(x+0.5, mid, bw-1, lh);
+    });
+  } else if (subMode==='rsi') {
+    const vals=calcRSI(CD);
+    document.getElementById('gLbl').textContent='RSI(14)';
+    document.getElementById('gVals').textContent=vals[vals.length-1]?.toFixed(1)||'';
+    const Y=v=>H-((v-0)/100)*H;
+    [30,70].forEach(l=>{ ctx.strokeStyle='rgba(50,50,50,.5)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(0,Y(l)); ctx.lineTo(W,Y(l)); ctx.stroke(); });
+    ctx.lineWidth=1.2;
+    for (let i=1; i<vals.length; i++) {
+      const v=vals[i];
+      ctx.strokeStyle=v>70?'#ff1744':v<30?'#00c853':'#00bcd4';
+      ctx.beginPath(); ctx.moveTo((i-1)*bw,Y(vals[i-1])); ctx.lineTo(i*bw,Y(v)); ctx.stroke();
+    }
+  } else if (subMode==='macd') {
+    const md=calcMACD(CD), vals=md.arr;
+    const ext=Math.max(...vals.map(Math.abs))||1;
+    document.getElementById('gLbl').textContent='MACD';
+    document.getElementById('gVals').textContent=md.v.toFixed(5);
+    const Y=v=>H-((v-(-ext))/(2*ext))*H;
+    ctx.strokeStyle='rgba(50,50,50,.5)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(0,Y(0)); ctx.lineTo(W,Y(0)); ctx.stroke();
+    vals.forEach((v,i)=>{ const x=i*bw, y0=Y(0); ctx.fillStyle=v>=0?'rgba(0,200,83,.7)':'rgba(255,23,68,.7)'; ctx.fillRect(x+0.5,Math.min(y0,Y(v)),bw-1,Math.abs(y0-Y(v))); });
+  } else if (subMode==='cci') {
+    const vals=CD.map((_,i)=>i<20?0:calcCCI(CD.slice(0,i+1)));
+    document.getElementById('gLbl').textContent='CCI(20)';
+    document.getElementById('gVals').textContent=vals[vals.length-1]?.toFixed(1)||'';
+    const Y=v=>H-((v-(-300))/600)*H;
+    [-100,0,100].forEach(l=>{ ctx.strokeStyle='rgba(50,50,50,.5)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(0,Y(l)); ctx.lineTo(W,Y(l)); ctx.stroke(); });
+    ctx.lineWidth=1.2;
+    for (let i=1; i<vals.length; i++) {
+      ctx.strokeStyle='#00bcd4';
+      ctx.beginPath(); ctx.moveTo((i-1)*bw,Y(vals[i-1])); ctx.lineTo(i*bw,Y(vals[i])); ctx.stroke();
+    }
+  }
+}
+
+function drawMFI() {
+  if (!fCnv || !CD.length) return;
+  const {W,H}=resz(fCnv);
+  if (W<10||H<10) return;
+  const ctx=fCtx;
+  ctx.clearRect(0,0,W,H); ctx.fillStyle='#000'; ctx.fillRect(0,0,W,H);
+  const mfi=calcMFI(CD), bw=W/mfi.length;
+  const maxM=Math.max(...mfi)||1;
+  const last=mfi[mfi.length-1];
+  document.getElementById('mLbl').textContent='BW MFI';
+  document.getElementById('mVals').textContent=last.toFixed(3);
+  mfi.forEach((v,i) => {
+    const x=i*bw, h=Math.max((v/maxM)*(H-3),1), y=H-3-h;
+    const prev=mfi[i-1]||0;
+    const up=v>prev;
+    // BW MFI color coding
+    let col;
+    if (up && v>prev)       col='#00c853'; // green: high+vol
+    else if (up && v<=prev) col='#2196f3'; // blue: high-vol
+    else if (!up && v>prev) col='#795548'; // brown: low+vol
+    else                    col='#e91e63'; // pink: low-vol
+    ctx.fillStyle=col;
+    ctx.fillRect(x+0.5, y, Math.max(bw-1,1), h);
+  });
+}
+
+function setSub(btn,m) {
+  document.querySelectorAll('.stb').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on'); subMode=m; drawGator();
+}
+function drawAll() { drawMain(); drawGator(); drawMFI(); }
+
+// ═══════════════════════════════════════════════════════
+// UI RENDER
+// ═══════════════════════════════════════════════════════
+function renderPairs() {
+  document.getElementById('PLIST').innerHTML = PAIRS.map(p=>`
+    <div class="prow${p.s===ACT?' on':''}" id="pr_${p.s}" onclick="selPair('${p.s}')">
+      <div><div class="pn">${p.s}</div><div class="ps">${p.n.split('/')[0].trim()}</div></div>
+      <div><div class="pp" id="pp_${p.s}">${fmtN(p.s,P[p.s])}</div><div class="pc" id="pc_${p.s}">—</div></div>
+    </div>`).join('');
+}
+
+function updPairs() {
+  PAIRS.forEach(p => {
+    const pe=document.getElementById('pp_'+p.s), ce=document.getElementById('pc_'+p.s);
+    if (!pe) return;
+    pe.textContent=fmtN(p.s,P[p.s]);
+    const df=P[p.s]-BP[p.s], pct=df/BP[p.s]*100;
+    ce.textContent=(df>=0?'+':'')+df.toFixed(p.dp)+' ('+(pct>=0?'+':'')+pct.toFixed(2)+'%)';
+    ce.className='pc '+(df>=0?'up':'dn');
+  });
+}
+
+function selPair(s) {
+  ACT=s; const p=gp(s);
+  document.querySelectorAll('.prow').forEach(e=>e.classList.remove('on'));
+  document.getElementById('pr_'+s)?.classList.add('on');
+  document.getElementById('csym').textContent=s;
+  document.getElementById('csub').textContent=p.n;
+  CD=genCD(P[s]); refreshUI();
+}
+
+function renderSig() {
+  const ind=getInd(); if (!ind) return;
+  const vt=vote(ind), pr=P[ACT], av=calcATR(CD), m=vt.type==='BUY'?1:-1;
+  const sl=(pr-m*av*1.5).toFixed(dpOf(ACT)), tp=(pr+m*av*2.5).toFixed(dpOf(ACT));
+  window._VT=vt;
+  document.getElementById('SB').innerHTML=`
+    <div class="sc ${vt.type.toLowerCase()}">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div class="sct">${vt.type}</div>
+        <div style="font-size:13px;font-weight:700;color:${vt.type==='BUY'?'var(--up)':'var(--dn)'}">${vt.conf}%</div>
+      </div>
+      <div style="font-size:8px;color:#3a3a3a;margin-top:2px">entry ${fmtN(ACT,pr)} · atr ${av.toFixed(dpOf(ACT)<=3?2:4)}</div>
+      <div class="slvl">
+        <div class="lv"><div class="ll">ENTRY</div><div class="lval" style="color:#4dd0e1">${fmtN(ACT,pr)}</div></div>
+        <div class="lv"><div class="ll">STOP</div><div class="lval dn">${sl}</div></div>
+        <div class="lv"><div class="ll">TARGET</div><div class="lval up">${tp}</div></div>
+      </div>
+      <div class="cbar"><div class="cfill" style="width:${vt.conf}%"></div></div>
+    </div>`;
+  document.getElementById('THL').innerHTML=vt.votes.map(v=>`
+    <div class="trow">
+      <span class="tcat ${v.cat}">${v.cat==='tr_'?'TR':v.cat.toUpperCase()}</span>
+      <span class="tnm">${v.n}</span>
+      <span class="tsig ${v.sig==='BUY'?'b':'s'}">${v.sig}</span>
+      <span class="twt">${TH[v.k]?.w.toFixed(2)}</span>
+    </div>`).join('');
+  document.getElementById('stS').textContent=vt.type;
+  document.getElementById('stS').style.color=vt.type==='BUY'?'var(--up)':'var(--dn)';
+  document.getElementById('stC').textContent=vt.conf+'%';
+  document.getElementById('stC').style.color=vt.conf>70?'var(--up)':vt.conf<40?'var(--dn)':'var(--gold)';
+}
+
+function renderInd() {
+  const ind=getInd(); if (!ind) return;
+  const rows=[
+    ['RSI(14)',ind.rsi.toFixed(1),ind.rsi<35?'b':ind.rsi>65?'s':'n'],
+    ['MACD',ind.macd.toFixed(dpOf(ACT)<=3?3:5),ind.macd>ind.ms?'b':'s'],
+    ['BB%',ind.bb.pct.toFixed(3),ind.bb.pct<0.2?'b':ind.bb.pct>0.8?'s':'n'],
+    ['CCI(20)',ind.cci.toFixed(1),ind.cci<-100?'b':ind.cci>100?'s':'n'],
+    ['%R',ind.wpr.toFixed(1),ind.wpr<-80?'b':ind.wpr>-20?'s':'n'],
+    ['Parab.SAR',fmtN(ACT,ind.sar.sv),ind.sar.bull?'b':'s'],
+    ['Ichimoku',ind.ich.above?'ABOVE':ind.ich.below?'BELOW':'INSIDE',ind.ich.above?'b':ind.ich.below?'s':'n'],
+    ['EMA(20)',fmtN(ACT,ind.ema20),ind.pr>ind.ema20?'b':'s'],
+    ['EMA(50)',fmtN(ACT,ind.ema50),ind.pr>ind.ema50?'b':'s'],
+  ];
+  document.getElementById('IND').innerHTML=rows.map(([n,v,s])=>`
+    <div class="irow">
+      <span class="inm">${n}</span><span class="ival">${v}</span>
+      <span class="isig ${s}">${s==='b'?'BUY':s==='s'?'SELL':'—'}</span>
+    </div>`).join('');
+}
+
+function renderStats() {
+  if (!CD.length) return;
+  document.getElementById('stO').textContent=fmtN(ACT,CD[0].o);
+  document.getElementById('stH').textContent=fmtN(ACT,Math.max(...CD.map(d=>d.h)));
+  document.getElementById('stL').textContent=fmtN(ACT,Math.min(...CD.map(d=>d.l)));
+}
+
+function updCD() {
+  if (!CD.length) return;
+  const p=P[ACT], L=CD[CD.length-1];
+  L.c=p; L.h=Math.max(L.h,p); L.l=Math.min(L.l,p);
+}
+
+function refreshUI() {
+  updPairs(); updateBidAsk(); updCD();
+  renderSig(); renderInd(); renderStats();
+  AC.chk(ACT); AC.render();
+  drawAll();
+}
+
+// ═══════════════════════════════════════════════════════
+// AI CHAT — Google Gemini (үнэгүй)
+// ═══════════════════════════════════════════════════════
+const MEM=[];
+function getKey()  { return localStorage.getItem('mf_key')||''; }
+function saveKey(k){ localStorage.setItem('mf_key',k); }
+
+function ensureKey() {
+  if (getKey()) return true;
+  const box=document.getElementById('MSGS');
+  if (document.getElementById('kp')) return false;
+  const d=document.createElement('div'); d.id='kp'; d.className='msg a';
+  d.innerHTML=`<div class="bub" style="border-color:rgba(0,188,212,.3);background:rgba(0,188,212,.04)">
+    🔑 <strong>Google Gemini API Key</strong><br><br>
+    <strong>Үнэгүй авах (2 минут):</strong><br>
+    1. <a href="https://aistudio.google.com/app/apikey" target="_blank">aistudio.google.com/app/apikey</a> нээнэ<br>
+    2. Google акаунтаараа нэвтэрнэ<br>
+    3. <strong>"Create API Key"</strong> дарч хуулна<br><br>
+    <div style="display:flex;gap:5px;margin-top:5px;">
+      <input id="ki" type="password" placeholder="AIzaSy..."
+        style="flex:1;background:#111;border:1px solid #252525;border-radius:2px;padding:6px 8px;color:#e0e0e0;font-size:10px;outline:none;font-family:'JetBrains Mono',monospace;"
+        onfocus="this.style.borderColor='#00bcd4'" onblur="this.style.borderColor='#252525'">
+      <button onclick="doSaveKey()"
+        style="background:#006064;border:none;border-radius:2px;padding:6px 10px;color:#fff;cursor:pointer;font-weight:700;font-size:10px;white-space:nowrap;font-family:'JetBrains Mono',monospace;">
+        Хадгалах
+      </button>
+    </div>
+    <div style="margin-top:4px;font-size:9px;color:#3a3a3a">✅ Картгүй · ✅ Өдөрт 1500 хүсэлт · ✅ Бүрэн үнэгүй</div>
+  </div><div class="mt">MF.AI · Тохиргоо</div>`;
+  box.appendChild(d); box.scrollTop=box.scrollHeight;
+  return false;
+}
+
+function doSaveKey() {
+  const k=document.getElementById('ki')?.value?.trim();
+  if (!k || k.length<20) { addMsg('a','⚠️ AIzaSy... гэж эхэлсэн key оруулна уу.'); return; }
+  saveKey(k);
+  document.getElementById('kp')?.remove();
+  addMsg('a','✅ Gemini key хадгалагдлаа! Асуугаарай 🚀');
+}
+
+function resetKey() {
+  localStorage.removeItem('mf_key');
+  MEM.length=0;
+  document.getElementById('kp')?.remove();
+  setTimeout(()=>{ addMsg('a','🔑 Key устгагдлаа.'); ensureKey(); }, 100);
+}
+
+function buildSys() {
+  const ind=getInd(), pr=P[ACT];
+  const vt=ind?vote(ind):null;
+  const av=ind?calcATR(CD).toFixed(dpOf(ACT)<=3?2:4):'-';
+  const wr=AC.wr();
+  const topTh=Object.entries(TH).sort((a,b)=>b[1].W-a[1].W).slice(0,5)
+    .map(([k,t])=>`${t.n}(w:${t.w.toFixed(2)},✓${t.W}/✗${t.L})`).join(', ');
+  return `Та MF.AI — форекс, крипто арилжааны мэргэжлийн AI туслах. Монгол хэлээр харилцана. Товч, мэргэжлийн, найрсаг.
+Зах зээл: ${ACT} = ${fmtN(ACT,pr)} ${apiOk?'[БОДИТ ХАНШ]':'[СИМУЛЯЦ]'}
+Дохио: ${vt?vt.type+' '+vt.conf+'%':'—'} | ATR: ${av}
+RSI: ${ind?ind.rsi.toFixed(1):'—'} | MACD: ${ind?(ind.macd>ind.ms?'BULLISH':'BEARISH'):'—'} | ICH: ${ind?(ind.ich.above?'ДЭЭШ':ind.ich.below?'ДООШ':'ДУНД'):'—'}
+Данс: $${AC.bal.toFixed(2)} | P&L: ${AC.pnl>=0?'+':''}$${AC.pnl.toFixed(2)} | BUY:${AC.buys} SELL:${AC.sells} | WIN: ${wr!=null?wr+'%':'?'}
+Шилдэг онолууд: ${topTh}
+Дохио өгөхдөө Entry, SL(ATR×1.5), TP(ATR×2.5) тооцоолж өг. Капиталын 1-2% эрсдэл.`;
+}
+
+async function sendMsg() {
+  const el=document.getElementById('cin');
+  const txt=el.value.trim();
+  if (!txt) return;
+  if (!ensureKey()) return;
+  const key=getKey();
+  el.value=''; addMsg('u',txt); setThk(true);
+
+  // Build Gemini history (user/model alternating)
+  const hist=MEM.map(m=>({
+    role: m.r==='u'?'user':'model',
+    parts: [{text:m.c}]
+  }));
+  MEM.push({r:'u',c:txt});
+  if (MEM.length>30) MEM.shift();
+
+  const GEMINI_URL=`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${key}`;
+  const body=JSON.stringify({
+    system_instruction:{parts:[{text:buildSys()}]},
+    contents:[...hist,{role:'user',parts:[{text:txt}]}],
+    generationConfig:{maxOutputTokens:800,temperature:0.7}
+  });
+  const hdrs={'Content-Type':'application/json'};
+
+  // Try direct first, then CORS proxies
+  const TRIES=[
+    ()=>fetch(GEMINI_URL,{method:'POST',headers:hdrs,body}),
+    ()=>fetch(`https://corsproxy.io/?url=${encodeURIComponent(GEMINI_URL)}`,{method:'POST',headers:hdrs,body}),
+    ()=>fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(GEMINI_URL)}`,{method:'POST',headers:hdrs,body}),
+  ];
+
+  let res=null, lastErr=null;
+  for(const fn of TRIES){
+    try{
+      res=await fn();
+      if(res.ok||res.status===400||res.status===401||res.status===403) break;
+    }catch(e){ lastErr=e; res=null; }
+  }
+
+  try{
+    if(!res) throw lastErr||new Error('Network error');
+
+    if(res.status===400||res.status===401||res.status===403){
+      const e=await res.json().catch(()=>({}));
+      setThk(false);
+      localStorage.removeItem('mf_key');
+      addMsg('a',`❌ Key алдаа: ${e.error?.message||'Invalid key'}<br>🔑 товч дарж дахин оруулна уу.`);
+      ensureKey();
+      return;
+    }
+
+    const data=await res.json();
+    const reply=data.candidates?.[0]?.content?.parts?.[0]?.text;
+    if(!reply){
+      setThk(false);
+      addMsg('a','❌ Хариулт хоосон. Дахин оролдоно уу.');
+      return;
+    }
+    setThk(false);
+    addMsg('a',reply);
+    MEM.push({r:'a',c:reply});
+    if(MEM.length>30)MEM.shift();
+    if(txt.match(/дохио|signal|авах|худалдах|buy|sell/i)&&window._VT)
+      AC.add(ACT,window._VT.type,P[ACT],window._VT);
+
+  }catch(e){
+    setThk(false);
+    const ind=getInd(),vt=ind?vote(ind):null,pr=P[ACT];
+    if(vt){
+      const av=calcATR(CD),m=vt.type==='BUY'?1:-1;
+      const sl=(pr-m*av*1.5).toFixed(dpOf(ACT)),tp=(pr+m*av*2.5).toFixed(dpOf(ACT));
+      addMsg('a',`📡 <strong>${ACT} — ${vt.type}</strong> (${vt.conf}%)<br>Entry: <code>${fmtN(ACT,pr)}</code> · SL: <code>${sl}</code> · TP: <code>${tp}</code><br>${vt.votes.slice(0,3).map(v=>v.n+':'+v.sig).join(' · ')}<br><small style="color:#555">⚠️ AI offline — интернэт шалгана уу</small>`);
+      AC.add(ACT,vt.type,pr,vt);
+    }else{
+      addMsg('a',`${ACT}: <strong>${fmtN(ACT,pr)}</strong>`);
+    }
+  }
+}
+
+function sq(t) { document.getElementById('cin').value=t; sendMsg(); }
+
+function addMsg(role,html) {
+  const box=document.getElementById('MSGS');
+  const now=new Date().toLocaleTimeString('mn-MN',{hour:'2-digit',minute:'2-digit'});
+  const d=document.createElement('div'); d.className='msg '+role;
+  d.innerHTML=`<div class="bub">${
+    html.replace(/\n/g,'<br>')
+        .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+        .replace(/`([^`]+)`/g,'<code>$1</code>')
+  }</div><div class="mt">${role==='a'?'MF.AI':'Та'} · ${now}</div>`;
+  box.appendChild(d); box.scrollTop=box.scrollHeight;
+}
+
+function setThk(v) {
+  document.getElementById('THK').classList.toggle('on',v);
+  const s=document.getElementById('aiSt');
+  s.textContent=v?'● Боловсруулж байна...':'● Ready';
+  s.className=v?'cst t':'cst r';
+}
+
+// ═══════════════════════════════════════════════════════
+// CONTROLS
+// ═══════════════════════════════════════════════════════
+function setTF(btn,tf) {
+  document.querySelectorAll('.tfb').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  CD=genCD(P[ACT]); renderStats(); drawAll();
+}
+
+function tick() {
+  document.getElementById('clk').textContent=new Date().toLocaleTimeString('mn-MN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}
+
+function mob(sec,btn) {
+  document.querySelectorAll('.mnb').forEach(b=>b.classList.remove('on')); btn.classList.add('on');
+  document.getElementById('LP').classList.remove('on');
+  document.getElementById('RP').classList.remove('on');
+  if (sec==='market') document.getElementById('LP').classList.add('on');
+  else if (sec==='ai') document.getElementById('RP').classList.add('on');
+}
+
+// ═══════════════════════════════════════════════════════
+// SIM TICK
+// ═══════════════════════════════════════════════════════
+function simTick() {
+  PAIRS.forEach(p => {
+    const drift=P[p.s]*0.00010*(Math.random()*2-1);
+    PP[p.s]=P[p.s];
+    P[p.s]=+(P[p.s]+drift).toFixed(p.dp);
+  });
+  AC.chk(ACT); refreshUI();
+}
+
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
+
+function init() {
+  initCanvases();
+  renderPairs();
+  CD=genCD(P[ACT]);
+  renderStats();
+
+  // ResizeObserver — redraws when panels resize
+  const ro=new ResizeObserver(() => requestAnimationFrame(drawAll));
+  ro.observe(document.getElementById('CAREA'));
+  ro.observe(document.getElementById('GPNL'));
+  ro.observe(document.getElementById('MPNL'));
+
+  // First render
+  requestAnimationFrame(() => {
+    renderSig(); renderInd(); AC.render(); drawAll();
+  });
+
+  // Start price fetching
+  fetchPrices();
+  setInterval(fetchPrices, 15000);
+  setInterval(simTick, 3000);
+  tick(); setInterval(tick, 1000);
+}
+
+if (document.readyState==='loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+</script>
+</body>
+</html>
